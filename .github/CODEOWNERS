@@ -1,0 +1,6 @@
+# Perubahan aturan keamanan dan logika kewenangan wajib ditinjau pemilik.
+# Ganti OWNER dengan akun/tim GitHub Anda, lalu hapus tanda # di awal baris.
+# /firestore.rules            @OWNER
+# /functions/src/api/         @OWNER
+# /functions/src/domain/      @OWNER
+# /.github/workflows/         @OWNER

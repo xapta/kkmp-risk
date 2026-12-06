@@ -1,0 +1,19 @@
+{
+  "name": "kkmp-risk-functions",
+  "description": "Cloud Functions: mesin risiko piutang KKMP (tata kelola, register, prediksi, notifikasi, API)",
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node scripts/lint.mjs",
+    "serve": "firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.0.2",
+    "firebase-functions": "^6.3.0"
+  }
+}

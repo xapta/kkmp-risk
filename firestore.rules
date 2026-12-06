@@ -1,0 +1,67 @@
+rules_version = '2';
+// Kendali akses berbasis peran (RBAC). Seluruh penulisan bisnis dilakukan lewat Cloud Function `rpc`
+// yang menegakkan matriks kewenangan & pemisahan fungsi; klien hanya membaca sesuai peran.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return request.auth.token.role; }
+    function hasRole(roles) { return signedIn() && role() in roles; }
+    function biz() { return hasRole(['ketua_pengurus','pengurus_usaha','bendahara','manajer_unit','petugas_penjualan','petugas_admin','pengawas','auditor']); }
+    function mgmt() { return hasRole(['ketua_pengurus','pengurus_usaha','bendahara','manajer_unit','pengawas','auditor']); }
+    function overseers() { return hasRole(['admin','pengawas','auditor','ketua_pengurus']); }
+
+    // Profil pengguna: diri sendiri, admin, dan peran bisnis (untuk menampilkan nama)
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || hasRole(['admin']) || biz());
+      allow write: if false;
+    }
+
+    // Data debitur & piutang — admin TI sengaja TIDAK dapat membaca (least privilege).
+    // Field `pii` berisi ciphertext AES-256-GCM; dekripsi hanya lewat rpc debtors.revealPII (diaudit).
+    match /debtors/{id} {
+      allow read: if biz();
+      match /{sub=**} { allow read: if biz(); allow write: if false; }
+      allow write: if false;
+    }
+    match /invoices/{id} { allow read: if biz(); allow write: if false; }
+    match /payments/{id} { allow read: if biz(); allow write: if false; }
+    match /decisions/{id} { allow read: if biz(); allow write: if false; }
+
+    // Tata kelola & register
+    match /metrics/{id} { allow read: if biz(); allow write: if false; }
+    match /limitReports/{id} { allow read: if biz(); allow write: if false; }
+    match /capacity/{id} { allow read: if mgmt(); allow write: if false; }
+    match /escalations/{id} { allow read: if biz(); allow write: if false; }
+    match /findings/{id} { allow read: if biz(); allow write: if false; }
+    match /riskContext/{id} { allow read: if biz(); match /{sub=**} { allow read: if mgmt(); } allow write: if false; }
+    match /risks/{id} { allow read: if biz(); match /{sub=**} { allow read: if mgmt(); } allow write: if false; }
+    match /kris/{id} { allow read: if biz(); match /{sub=**} { allow read: if biz(); } allow write: if false; }
+    match /settings/{id} { allow read: if biz() || hasRole(['admin']); match /{sub=**} { allow read: if mgmt(); } allow write: if false; }
+    match /models/{id} { allow read: if mgmt(); match /{sub=**} { allow read: if mgmt(); } allow write: if false; }
+    match /predictionRuns/{id} { allow read: if mgmt(); allow write: if false; }
+    match /reports/{id} { allow read: if mgmt(); allow write: if false; }
+    match /outbox/{id} { allow read: if mgmt(); allow write: if false; }
+    match /jobRuns/{id} { allow read: if overseers() || mgmt(); allow write: if false; }
+
+    // Notifikasi internal: untuk peran yang dituju
+    match /notifications/{id} {
+      allow read: if signedIn() && role() in resource.data.targetRoles;
+      allow write: if false;
+    }
+
+    // Log audit: hanya pengawas, auditor, admin, dan ketua; tidak dapat diubah/dihapus siapa pun dari klien
+    match /auditLogs/{id} { allow read: if overseers(); allow write: if false; }
+    match /auditMeta/{id} { allow read: if overseers(); allow write: if false; }
+
+    // Integrasi
+    match /apiKeys/{id} { allow read: if hasRole(['admin']); allow write: if false; }
+    match /apiLogs/{id} { allow read: if hasRole(['admin','auditor']); allow write: if false; }
+    match /webhooks/{id} {
+      allow read: if hasRole(['admin']);
+      match /deliveries/{d} { allow read: if hasRole(['admin']); }
+      allow write: if false;
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}

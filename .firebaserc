@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "demo-kkmp",
+    "staging": "kkmp-risiko-staging",
+    "production": "kkmp-risiko-prod",
+    "dev": "kkmp-risiko-dev"
+  }
+}
