@@ -21,6 +21,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Dilewati sampai variabel VITE_FIREBASE_PROJECT_ID diatur (tingkat repositori atau organisasi)
+    if: ${{ vars.VITE_FIREBASE_PROJECT_ID != '' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.target || 'staging' }}
     steps:

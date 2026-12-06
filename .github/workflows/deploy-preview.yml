@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   preview:
-    # PR dari fork tidak mendapat akses rahasia
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    # PR dari fork tidak mendapat akses rahasia; dilewati sampai variabel proyek Firebase diatur
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.VITE_FIREBASE_PROJECT_ID != '' }}
     runs-on: ubuntu-latest
     environment: staging
     steps:

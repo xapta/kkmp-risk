@@ -192,6 +192,9 @@ Pengaturan di GitHub (**Settings → Environments**: `staging`, `production`):
     `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
   - Opsional: `WA_GATEWAY_URL` dan `WA_GATEWAY_AUTH_HEADER`.
 - Tambahkan *required reviewers* pada environment `production` agar deploy produksi perlu persetujuan.
+- Isi juga `VITE_FIREBASE_PROJECT_ID` sebagai variabel **tingkat repositori**. Selama variabel itu kosong,
+  workflow pratinjau dan deploy dilewati, karena variabel environment belum terbaca saat syarat job dievaluasi.
+  Nilai di environment tetap dipakai saat job berjalan.
 
 ## Integrasi API (ringkas)
 
