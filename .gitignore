@@ -14,3 +14,4 @@ pubsub-debug.log
 .firebase/
 coverage/
 !functions/.env
+web/.vite/
