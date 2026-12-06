@@ -1,0 +1,23 @@
+{
+  "name": "kkmp-risk",
+  "private": true,
+  "description": "Sistem pengelolaan risiko piutang KKMP (Firebase + GitHub)",
+  "scripts": {
+    "install:all": "npm ci && npm --prefix functions ci && npm --prefix web ci",
+    "dev": "firebase emulators:start --import=.emulator-data --export-on-exit",
+    "emulators": "firebase emulators:start",
+    "seed": "node scripts/seed.mjs",
+    "web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "test": "npm --prefix functions test && npm run test:rules",
+    "test:rules": "firebase emulators:exec --only firestore,auth \"node --test tests/*.test.mjs\"",
+    "lint": "npm --prefix functions run lint",
+    "deploy": "npm run build && firebase deploy"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.2.0",
+    "firebase-admin": "^13.0.2",
+    "firebase-tools": "^13.29.1"
+  }
+}

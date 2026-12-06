@@ -1,0 +1,18 @@
+export const DEBTOR_TEMPLATES_INFO = [
+  ['H-3 sebelum jatuh tempo (06.00 WIB)', 'Debitur', 'Pengingat tagihan & tanggal jatuh tempo'],
+  ['Hari jatuh tempo', 'Debitur', 'Tagihan jatuh tempo hari ini'],
+  ['Lewat 1 hari', 'Debitur + webhook invoice.overdue', 'Permintaan pembayaran segera'],
+  ['Lewat 7 hari', 'Debitur', 'Petugas akan menghubungi untuk jadwal pelunasan'],
+  ['Lewat 14 hari, lalu tiap 7 hari', 'Debitur', 'Tempo baru ditunda sampai tagihan selesai'],
+  ['Janji bayar tidak ditepati', 'Debitur + manajer unit', 'Permintaan jadwal baru; dicatat sebagai fitur model AI'],
+  ['Pembayaran diterima', 'Debitur', 'Tanda terima & sisa tagihan'],
+  ['Tempo disetujui/bersyarat', 'Debitur', 'Nilai, jatuh tempo, dan syarat'],
+  ['Zona kuning (laporan mingguan)', 'Pengurus bidang usaha, salinan pengawas', 'Rencana perbaikan tertulis ≤ 7 hari'],
+  ['Zona merah', 'Ketua, pengurus, bendahara, salinan pengawas', 'Tempo baru dihentikan; rapat pengurus ≤ 3 hari'],
+  ['Eskalasi lewat tenggat tanpa tindakan', 'Pengawas & ketua', 'Peringatan kritis'],
+  ['Debitur naik ke risiko tinggi (AI)', 'Manajer unit & pengurus usaha', 'Peringatan dini + pemicu + saran'],
+  ['IRU kuning / merah', 'Penerima laporan IRU (+ pengawas bila merah)', 'Nilai & tindakan pertama'],
+  ['Kapasitas < selera/toleransi', 'Ketua, pengurus, pengawas', 'Usulan perubahan batas ke Rapat Anggota'],
+  ['Temuan tidak bergerak 2 laporan', 'Pengawas & ketua', 'Bawa ke meja pengambil keputusan'],
+  ['Tanggal 1 tiap bulan', 'Bendahara; pemilik risiko', 'Hitung ulang kapasitas; uji ulang kontrol (triwulanan); tinjau register (semesteran)'],
+];
