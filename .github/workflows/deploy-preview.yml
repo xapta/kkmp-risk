@@ -1,6 +1,6 @@
 name: Pratinjau Hosting (PR)
 
-# Setiap PR mendapat URL pratinjau Firebase Hosting (channel sementara 7 hari) di proyek staging.
+# Setiap PR mendapat URL pratinjau Firebase Hosting (channel sementara 7 hari).
 on:
   pull_request:
 
@@ -14,7 +14,7 @@ jobs:
     # PR dari fork tidak mendapat akses rahasia; dilewati sampai variabel proyek Firebase diatur
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository && vars.VITE_FIREBASE_PROJECT_ID != '' }}
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

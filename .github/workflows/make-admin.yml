@@ -1,0 +1,34 @@
+name: 2 - Jadikan admin
+
+# Menjadikan akun yang SUDAH pernah masuk ke aplikasi sebagai Administrator TI.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: Email akun yang akan dijadikan admin
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Sembunyikan email dari log
+        run: echo "::add-mask::${{ inputs.email }}"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Tetapkan peran admin
+        run: node scripts/set-admin.mjs
+        env:
+          ADMIN_EMAIL: ${{ inputs.email }}
+          PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}

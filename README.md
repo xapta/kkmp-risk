@@ -139,6 +139,9 @@ Ini memeriksa sintaks dan memuat semua modul Functions.
 
 ## Deploy ke Firebase
 
+> **Bukan programmer?** Ikuti [docs/PANDUAN-PEMULA.md](docs/PANDUAN-PEMULA.md). Semua langkah dilakukan lewat browser,
+> dan workflow `Deploy` menyiapkan API serta rahasia `PII_KEY` secara otomatis. Langkah manual di bawah ini untuk programmer.
+
 1. Buat proyek Firebase (paket Blaze, karena dibutuhkan untuk Functions dan Secret Manager).
    Aktifkan Authentication (Email/Password, dan Google bila perlu) serta Firestore. Isi
    `.firebaserc` (`staging`, `production`).
@@ -180,21 +183,26 @@ Ini memeriksa sintaks dan memuat semua modul Functions.
 |---|---|---|
 | `ci.yml` | PR dan push ke `main` | Lint, uji domain, uji aturan di emulator, build web, audit dependensi |
 | `deploy-preview.yml` | PR | URL pratinjau Firebase Hosting (7 hari), dikomentari otomatis di PR |
-| `deploy.yml` | push ke `main` → staging; manual → production | Uji, build, `firebase deploy` untuk rules, indeks, Functions, dan Hosting |
+| `deploy.yml` | push ke `main` → environment `production`; bisa juga dijalankan manual | Uji, build, `firebase deploy` untuk rules, indeks, Functions, dan Hosting |
+| `make-admin.yml` | manual | Menjadikan akun yang sudah pernah masuk sebagai Administrator |
 | `dependabot.yml` | mingguan | Pembaruan dependensi Firebase dan React |
 
-Pengaturan di GitHub (**Settings → Environments**: `staging`, `production`):
+Pengaturan di GitHub (**Settings → Secrets and variables → Actions**, tingkat repositori):
 
-- **Secret** `FIREBASE_SERVICE_ACCOUNT`: JSON akun layanan dengan peran Firebase Admin, Cloud
-  Functions Admin, Service Account User, dan Secret Manager Viewer.
+- **Secret** `FIREBASE_SERVICE_ACCOUNT`: JSON akun layanan. Workflow `Deploy` juga mengaktifkan API
+  dan membuat rahasia di Secret Manager, sehingga akun ini memerlukan peran yang luas. Paling
+  sederhana adalah *Owner*. Alternatifnya, gabungan berikut: Firebase Admin, Cloud Functions Admin,
+  Cloud Run Admin, Secret Manager Admin, Service Usage Admin, Service Account User, dan Project IAM Admin.
 - **Variables**:
   - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`,
     `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
   - Opsional: `WA_GATEWAY_URL` dan `WA_GATEWAY_AUTH_HEADER`.
-- Tambahkan *required reviewers* pada environment `production` agar deploy produksi perlu persetujuan.
-- Isi juga `VITE_FIREBASE_PROJECT_ID` sebagai variabel **tingkat repositori**. Selama variabel itu kosong,
-  workflow pratinjau dan deploy dilewati, karena variabel environment belum terbaca saat syarat job dievaluasi.
-  Nilai di environment tetap dipakai saat job berjalan.
+  - Selama `VITE_FIREBASE_PROJECT_ID` kosong, workflow pratinjau dan deploy dilewati.
+- Job deploy memakai environment GitHub `production`, yang dibuat otomatis oleh GitHub. Tambahkan
+  *required reviewers* di **Settings → Environments → production** bila deploy perlu persetujuan.
+- Proyek terpisah untuk staging (opsional): buat environment `staging` dengan variabel dan secret
+  sendiri, lalu jalankan `Deploy` secara manual dengan target `staging`. Variabel tingkat environment
+  menimpa variabel tingkat repositori saat job berjalan.
 
 ## Integrasi API (ringkas)
 
